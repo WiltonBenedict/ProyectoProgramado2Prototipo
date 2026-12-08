@@ -1,0 +1,57 @@
+﻿@page "/periodo/nuevo"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.PeriodoAcademico
+@inject PeriodoServices periodoService
+@inject NavigationManager navigationManager
+
+<h3>Agregar Periodo</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+<EditForm Model="periodo" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    @if (error != "")
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <InputText class="form-control" @bind-Value="periodo.Nombre" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Fecha de inicio</label>
+        <InputDate class="form-control" @bind-Value="periodo.FechaInicio" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Fecha de fin</label>
+        <InputDate class="form-control" @bind-Value="periodo.FechaFin" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Activo</label>
+        <InputCheckbox class="form-check-input" @bind-Value="periodo.Estado" />
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</EditForm>
+
+@code {
+    private PeriodoAcademicoListCLS periodo = new()
+    {
+        FechaInicio = DateOnly.FromDateTime(DateTime.Today),
+        FechaFin = DateOnly.FromDateTime(DateTime.Today.AddMonths(3))
+    };
+    private string error = "";
+
+    private async Task Guardar()
+    {
+        error = periodo!.FechaFin <= periodo.FechaInicio ? "La fecha de fin debe ser posterior a la de inicio" : "";
+        if (error != "") return;
+
+        await periodoService.Agregar(periodo);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+            .DisplayAlert("Éxito", "Periodo agregado correctamente", "OK");
+        regresar();
+    }
+    private void regresar() => navigationManager.NavigateTo("/periodo");
+}

@@ -1,0 +1,109 @@
+﻿@page "/carreraCurso/editar/{IdCarreraCurso:int}"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Carrera
+@using ProyectoProgramado2Grupo4.Class.Curso
+@using ProyectoProgramado2Grupo4.Class.CarreraCurso
+@inject CarreraCursoServices carreraCursoService
+@inject CarreraServices carreraService
+@inject CursoServices cursoService
+@inject NavigationManager navigationManager
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar"> Regresar</button>
+</div>
+
+@if (carreraCurso is null)
+{
+    <p>No se encontró el registro.</p>
+}
+else
+{
+    <EditForm Model="carreraCurso" OnValidSubmit="Guardar">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Carrera</label>
+            <InputSelect class="form-select" @bind-Value="carreraCurso.IdCarrera">
+                <option value="0">-- Seleccione una carrera --</option>
+                @foreach (var carrera in carreras)
+                {
+                    <option value="@carrera.IdCarrera">@carrera.Nombre</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Curso</label>
+            <InputSelect class="form-select" @bind-Value="carreraCurso.IdCurso">
+                <option value="0">-- Seleccione un curso --</option>
+                @foreach (var curso in cursos)
+                {
+                    <option value="@curso.IdCurso">@curso.Nombre</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Cuatrimestre</label>
+            <InputNumber class="form-control" @bind-Value="carreraCurso.Cuatrimestre" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Estado</label>
+            <InputCheckbox class="check theme-success" @bind-Value="carreraCurso.Estado" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </EditForm>
+}
+
+
+@code {
+    [Parameter]
+    public int IdCarreraCurso { get; set; }
+
+    private CarreraCursoListCLS? carreraCurso;
+    private List<CarreraListCLS> carreras = new();
+    private List<CursoListCLS> cursos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var lista = await carreraCursoService.listaCarreraCurso();
+        var original = lista.FirstOrDefault(x => x.IdCarreraCurso == IdCarreraCurso);
+
+        if (original is null)
+        {
+            return;
+        }
+
+        // Activos, más el que ya tiene asignado (aunque esté inactivo)
+        carreras = (await carreraService.listaCarreras())
+            .Where(c => c.Estado || c.IdCarrera == original.IdCarrera).ToList();
+        cursos = (await cursoService.listaCursos())
+            .Where(c => c.Estado || c.IdCurso == original.IdCurso).ToList();
+
+        // Se edita una copia: si el usuario regresa sin guardar, no cambia nada
+        carreraCurso = new CarreraCursoListCLS
+        {
+            IdCarreraCurso = original.IdCarreraCurso,
+            IdCarrera = original.IdCarrera,
+            IdCurso = original.IdCurso,
+            Cuatrimestre = original.Cuatrimestre,
+            Estado = original.Estado
+        };
+    }
+
+    private async Task Guardar()
+    {
+        await carreraCursoService.Editar(carreraCurso!);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+            .DisplayAlert("Éxito", "Registro actualizado correctamente", "OK");
+        navigationManager.NavigateTo("/carreracurso");
+    }
+
+    private void regresar()
+    {
+        navigationManager.NavigateTo("/carreracurso");
+    }
+}

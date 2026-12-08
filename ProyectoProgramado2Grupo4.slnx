@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ProyectoProgramado2Grupo4.Class/ProyectoProgramado2Grupo4.Class.csproj" />
+  <Project Path="ProyectoProgramado2Grupo4/ProyectoProgramado2Grupo4.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+</Solution>

@@ -1,0 +1,70 @@
+﻿@page "/periodo/editar/{IdPeriodo:int}"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.PeriodoAcademico
+@inject PeriodoServices periodoService
+@inject NavigationManager navigationManager
+
+<h3>Editar Periodo</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+@if (periodo is null)
+{
+    <p>No se encontró el periodo.</p>
+}
+else
+{
+    <EditForm Model="periodo" OnValidSubmit="Guardar">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        @if (error != "")
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <InputText class="form-control" @bind-Value="periodo.Nombre" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Fecha de inicio</label>
+            <InputDate class="form-control" @bind-Value="periodo.FechaInicio" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Fecha de fin</label>
+            <InputDate class="form-control" @bind-Value="periodo.FechaFin" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Activo</label>
+            <InputCheckbox class="form-check-input" @bind-Value="periodo.Estado" />
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int IdPeriodo { get; set; }
+    private PeriodoAcademicoListCLS? periodo;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var original = (await periodoService.listaPeriodos()).FirstOrDefault(x => x.IdPeriodo == IdPeriodo);
+        if (original is null) return;
+        periodo = new() { IdPeriodo = original.IdPeriodo, Nombre = original.Nombre, FechaInicio = original.FechaInicio, FechaFin = original.FechaFin, Estado = original.Estado };
+    }
+
+    private string error = "";
+
+    private async Task Guardar()
+    {
+        error = periodo!.FechaFin <= periodo.FechaInicio ? "La fecha de fin debe ser posterior a la de inicio" : "";
+        if (error != "") return;
+
+        await periodoService.Actualizar(periodo);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+            .DisplayAlert("Éxito", "Periodo actualizado correctamente", "OK");
+        regresar();
+    }
+    private void regresar() => navigationManager.NavigateTo("/periodo");
+}

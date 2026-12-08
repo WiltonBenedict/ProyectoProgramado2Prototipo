@@ -1,0 +1,40 @@
+﻿@page "/periodo/detalles/{IdPeriodo:int}"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.PeriodoAcademico
+@inject PeriodoServices periodoService
+@inject NavigationManager navigationManager
+
+<h3>Detalles del Periodo</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+@if (periodo is null)
+{
+    <p>No se encontró el periodo.</p>
+}
+else
+{
+    <table class="table">
+        <tr><th>Id</th><td>@periodo.IdPeriodo</td></tr>
+        <tr><th>Nombre</th><td>@periodo.Nombre</td></tr>
+        <tr><th>Inicio</th><td>@periodo.FechaInicio.ToString("dd/MM/yyyy")</td></tr>
+        <tr><th>Fin</th><td>@periodo.FechaFin.ToString("dd/MM/yyyy")</td></tr>
+        <tr><th>Estado</th><td>@(periodo.Estado ? "activo" : "cancelado")</td></tr>
+    </table>
+}
+
+@code {
+    [Parameter]
+    public int IdPeriodo { get; set; }
+    private PeriodoAcademicoListCLS? periodo;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var original = (await periodoService.listaPeriodos()).FirstOrDefault(x => x.IdPeriodo == IdPeriodo);
+        if (original is null) return;
+        periodo = original;
+    }
+
+    private void regresar() => navigationManager.NavigateTo("/periodo");
+}

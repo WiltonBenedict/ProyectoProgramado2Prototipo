@@ -1,0 +1,84 @@
+﻿@page "/carreraCurso/nuevo"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.CarreraCurso;
+@using ProyectoProgramado2Grupo4.Class.Carrera;
+@using ProyectoProgramado2Grupo4.Class.Curso;
+@inject CarreraCursoServices carreraCursoService;
+@inject CarreraServices carreraService
+@inject CursoServices cursoService
+@inject NavigationManager navigationManager
+<h3>Formulario de Vinculo entre Carreras y Cursos</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar"> Regresar</button>
+</div>
+
+
+<h3>Nueva vinculo entre Carreras y Cursos</h3>
+
+<EditForm Model="carreraCurso" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Carrera</label>
+        <InputSelect class="form-select" @bind-Value="carreraCurso.IdCarrera">
+            <option value="0">-- Seleccione una carrera --</option>
+            @foreach (var carrera in carreras)
+            {
+                <option value="@carrera.IdCarrera">@carrera.Nombre</option>
+            }
+        </InputSelect>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Curso</label>
+        <InputSelect class="form-select" @bind-Value="carreraCurso.IdCurso">
+            <option value="0">-- Seleccione un curso --</option>
+            @foreach (var curso in cursos)
+            {
+                <option value="@curso.IdCurso">@curso.Nombre</option>
+            }
+        </InputSelect>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Cuatrimestre</label>
+        <InputNumber class="form-control" @bind-Value="carreraCurso.Cuatrimestre" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Estado</label>
+        <InputCheckbox class="check theme-success" @bind-Value="carreraCurso.Estado" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</EditForm>
+
+@code {
+
+    private List<CarreraListCLS> carreras = new();
+    private List<CursoListCLS> cursos = new();
+    private CarreraCursoListCLS carreraCurso = new CarreraCursoListCLS();
+    private async Task regresar()
+    {
+        //para redireccionar producto
+        navigationManager.NavigateTo("/carrera");
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Solo se ofrecen carreras y cursos activos
+        carreras = (await carreraService.listaCarreras()).Where(c => c.Estado).ToList();
+        cursos = (await cursoService.listaCursos()).Where(c => c.Estado).ToList();
+    }
+
+    private async Task Guardar()
+    {
+        await carreraCursoService.Agregar(carreraCurso);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+       .DisplayAlert("Éxito", "Vinculo agregado correctamente", "OK");
+        navigationManager.NavigateTo("/carreraCurso");
+    }
+
+}

@@ -1,0 +1,119 @@
+﻿@page "/estudiante/editar/{IdEstudiante:int}"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Carrera
+@using ProyectoProgramado2Grupo4.Class.Estudiante
+@inject EstudianteServices estudianteService
+@inject CarreraServices carreraService
+@inject NavigationManager navigationManager
+
+<h3>Editar Estudiante</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+
+@if (estudiante is null)
+{
+    <p>No se encontró el estudiante.</p>
+}
+else
+{
+    <EditForm Model="estudiante" OnValidSubmit="Guardar">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Carrera</label>
+            <InputSelect class="form-select" @bind-Value="estudiante.IdCarrera">
+                <option value="0">-- Seleccione una carrera --</option>
+                @foreach (var carrera in carreras)
+                {
+                    <option value="@carrera.IdCarrera">@carrera.Nombre</option>
+                }
+            </InputSelect>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <InputText class="form-control" @bind-Value="estudiante.Nombre" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Primer apellido</label>
+            <InputText class="form-control" @bind-Value="estudiante.Apellido1" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Segundo apellido</label>
+            <InputText class="form-control" @bind-Value="estudiante.Apellido2" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Correo</label>
+            <InputText class="form-control" @bind-Value="estudiante.Correo" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Fecha de nacimiento</label>
+            <InputDate class="form-control" @bind-Value="estudiante.FechaNacimiento" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Fecha de ingreso</label>
+            <InputDate class="form-control" @bind-Value="estudiante.FechaIngreso" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Estado</label>
+            <InputSelect class="form-select" @bind-Value="estudiante.Estado">
+                @foreach (var estado in estados)
+                {
+                    <option value="@estado.Key">@estado.Value</option>
+                }
+            </InputSelect>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int IdEstudiante { get; set; }
+
+    private readonly Dictionary<short, string> estados = new()
+    {
+        { 1, "Activo" }, { 2, "Inactivo" }, { 3, "Graduado" }, { 4, "Suspendido" }, { 5, "Retirado" }
+    };
+
+    private List<CarreraListCLS> carreras = new();
+    private EstudianteListCLS? estudiante;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var lista = await estudianteService.listaEstudiantes();
+        var original = lista.FirstOrDefault(x => x.IdEstudiante == IdEstudiante);
+        if (original is null) return;
+
+        // Activas, más la que ya tiene asignada
+        carreras = (await carreraService.listaCarreras())
+            .Where(c => c.Estado || c.IdCarrera == original.IdCarrera).ToList();
+
+        // Copia: si regresa sin guardar, no cambia nada
+        estudiante = new EstudianteListCLS
+        {
+            IdEstudiante = original.IdEstudiante,
+            IdCarrera = original.IdCarrera,
+            Nombre = original.Nombre,
+            Apellido1 = original.Apellido1,
+            Apellido2 = original.Apellido2,
+            Correo = original.Correo,
+            FechaNacimiento = original.FechaNacimiento,
+            FechaIngreso = original.FechaIngreso,
+            Estado = original.Estado
+        };
+    }
+
+    private async Task Guardar()
+    {
+        await estudianteService.Editar(estudiante!);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+            .DisplayAlert("Éxito", "Estudiante actualizado correctamente", "OK");
+        regresar();
+    }
+
+    private void regresar() => navigationManager.NavigateTo("/estudiante");
+}

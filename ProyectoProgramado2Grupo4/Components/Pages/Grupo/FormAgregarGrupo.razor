@@ -1,0 +1,104 @@
+﻿@page "/grupo/nuevo"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Curso
+@using ProyectoProgramado2Grupo4.Class.Grupo
+@using ProyectoProgramado2Grupo4.Class.PeriodoAcademico
+@inject PeriodoServices periodoService
+@inject GrupoServices grupoService
+@inject CursoServices cursoService
+@inject NavigationManager navigationManager
+
+<h3>Agregar Grupo</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+
+<EditForm Model="grupo" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    @if (error != "")
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <div class="mb-3">
+        <label class="form-label">Curso</label>
+        <InputSelect class="form-select" @bind-Value="grupo.IdCurso">
+            <option value="0">-- Seleccione un curso --</option>
+            @foreach (var curso in cursos)
+            {
+                <option value="@curso.IdCurso">@curso.Nombre</option>
+            }
+        </InputSelect>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Periodo</label>
+        <InputSelect class="form-select" @bind-Value="grupo.IdPeriodo">
+            <option value="0">-- Seleccione un periodo --</option>
+            @foreach (var periodo in periodos)
+            {
+                <option value="@periodo.IdPeriodo">@periodo.Nombre</option>
+            }
+        </InputSelect>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Día</label>
+        <InputSelect class="form-select" @bind-Value="grupo.Dia">
+            @foreach (var dia in dias)
+            {
+                <option value="@dia.Key">@dia.Value</option>
+            }
+        </InputSelect>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Hora de inicio</label>
+        <InputDate Type="InputDateType.Time" class="form-control" @bind-Value="grupo.HoraInicio" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Hora de fin</label>
+        <InputDate Type="InputDateType.Time" class="form-control" @bind-Value="grupo.HoraFin" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Capacidad</label>
+        <InputNumber class="form-control" @bind-Value="grupo.Capacidad" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Activo</label>
+        <InputCheckbox class="form-check-input" @bind-Value="grupo.Estado" />
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</EditForm>
+
+@code {
+    private readonly Dictionary<short, string> dias = new()
+    {
+        { 1, "Lunes" }, { 2, "Martes" }, { 3, "Miércoles" }, { 4, "Jueves" },
+        { 5, "Viernes" }, { 6, "Sábado" }, { 7, "Domingo" }
+    };
+
+    private string error = "";
+    private List<CursoListCLS> cursos = new();
+    private GrupoListCLS grupo = new() { Dia = 1, HoraInicio = new(8, 0), HoraFin = new(10, 0), Capacidad = 30 };
+
+    private List<PeriodoAcademicoListCLS> periodos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        periodos = (await periodoService.listaPeriodos()).Where(p => p.Estado).ToList();
+        cursos = (await cursoService.listaCursos()).Where(c => c.Estado).ToList();
+    }
+
+    private async Task Guardar()
+    {
+        error = grupo!.HoraFin <= grupo.HoraInicio ? "La hora de fin debe ser posterior a la de inicio" : "";
+        if (error != "") return;
+
+        await grupoService.Agregar(grupo);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+            .DisplayAlert("Éxito", "Grupo agregado correctamente", "OK");
+        regresar();
+    }
+
+    private void regresar() => navigationManager.NavigateTo("/grupo");
+}

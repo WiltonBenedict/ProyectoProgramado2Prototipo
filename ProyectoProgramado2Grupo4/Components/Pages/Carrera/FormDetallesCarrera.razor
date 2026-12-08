@@ -1,0 +1,61 @@
+﻿@page "/carrera/detalles/{IdCarrera:int}"
+@inject NavigationManager navigationManager
+@using ProyectoProgramado2Grupo4.Services
+@inject CarreraServices carreraServices;
+@using ProyectoProgramado2Grupo4.Class.Carrera;
+
+
+<h3>Formulario de Ver detalles de la Carrera</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar"> Regresar</button>
+</div>
+
+@if (carrera is null)
+{
+    <p>No se encontró el registro.</p>
+}
+else
+{
+    <table class="table">
+
+        <thead>
+            <tr>
+                <th>IdCarrera</th>
+                <th>Codigo</th>
+                <th>Nombre</th>
+                <th>Duracion</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>@carrera.IdCarrera</td>
+                <td>@carrera.Codigo</td>
+                <td>@carrera.Nombre</td>
+                <td>@carrera.DuracionSemestres</td>
+                <td>@carrera.Estado</td>
+            </tr>
+        </tbody>
+
+    </table>
+}
+@code {
+    [Parameter]
+    public int IdCarrera { get; set; }
+    public List<CarreraListCLS> listaCarreras { get; set; }
+    public CarreraListCLS? carrera { get; set; }
+    //para poliformismo de la clase carrera
+    protected override async Task OnInitializedAsync()
+    {
+        listaCarreras = await carreraServices.listaCarreras();
+        carrera = listaCarreras.FirstOrDefault(c => c.IdCarrera == IdCarrera);
+    }
+
+    private async Task regresar()
+    {
+        //para redireccionar carrera
+        navigationManager.NavigateTo("/carrera");
+    }
+}

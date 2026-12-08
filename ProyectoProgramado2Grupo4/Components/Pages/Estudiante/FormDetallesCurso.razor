@@ -1,0 +1,58 @@
+﻿@page "/estudiante/detalles/{IdEstudiante:int}"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Carrera
+@using ProyectoProgramado2Grupo4.Class.Estudiante
+@inject EstudianteServices estudianteService
+@inject CarreraServices carreraService
+@inject NavigationManager navigationManager
+
+<h3>Detalles del Estudiante</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+
+@if (estudiante is null)
+{
+    <p>No se encontró el estudiante.</p>
+}
+else
+{
+    <table class="table">
+        <tr><th>Id</th><td>@estudiante.IdEstudiante</td></tr>
+        <tr><th>Carrera</th><td>@nombreCarrera</td></tr>
+        <tr><th>Nombre</th><td>@estudiante.Nombre</td></tr>
+        <tr><th>Primer apellido</th><td>@estudiante.Apellido1</td></tr>
+        <tr><th>Segundo apellido</th><td>@estudiante.Apellido2</td></tr>
+        <tr><th>Correo</th><td>@estudiante.Correo</td></tr>
+        <tr><th>Fecha de nacimiento</th><td>@estudiante.FechaNacimiento.ToString("dd/MM/yyyy")</td></tr>
+        <tr><th>Fecha de ingreso</th><td>@estudiante.FechaIngreso.ToString("dd/MM/yyyy")</td></tr>
+        <tr><th>Estado</th><td>@estados.GetValueOrDefault(estudiante.Estado, "Desconocido")</td></tr>
+    </table>
+}
+
+@code {
+    [Parameter]
+    public int IdEstudiante { get; set; }
+
+    private readonly Dictionary<short, string> estados = new()
+    {
+        { 1, "Activo" }, { 2, "Inactivo" }, { 3, "Graduado" }, { 4, "Suspendido" }, { 5, "Retirado" }
+    };
+
+    private EstudianteListCLS? estudiante;
+    private string nombreCarrera = "No encontrada";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var lista = await estudianteService.listaEstudiantes();
+        var original = lista.FirstOrDefault(x => x.IdEstudiante == IdEstudiante);
+        if (original is null) return;
+
+        estudiante = original;
+        var carreras = await carreraService.listaCarreras();
+        nombreCarrera = carreras.FirstOrDefault(c => c.IdCarrera == original.IdCarrera)?.Nombre ?? nombreCarrera;
+    }
+
+    private void regresar() => navigationManager.NavigateTo("/estudiante");
+}

@@ -1,0 +1,79 @@
+﻿@page "/matricula/detalles/{IdMatricula:int}"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Curso
+@using ProyectoProgramado2Grupo4.Class.Grupo
+@using ProyectoProgramado2Grupo4.Class.Estudiante
+@using ProyectoProgramado2Grupo4.Class.Matricula
+@inject MatriculaServices matriculaService
+@inject GrupoServices grupoService
+@inject CursoServices cursoService
+@inject EstudianteServices estudianteService
+@inject NavigationManager navigationManager
+
+<h3>Detalles de la Matrícula</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+@if (matricula is null)
+{
+    <p>No se encontró la matrícula.</p>
+}
+else
+{
+    <table class="table">
+        <tr><th>Id</th><td>@matricula.IdMatricula</td></tr>
+        <tr><th>Estudiante</th><td>@NombreEstudiante(matricula.IdEstudiante)</td></tr>
+        <tr><th>Grupo</th><td>@NombreGrupo(matricula.IdGrupo)</td></tr>
+        <tr><th>Fecha</th><td>@matricula.FechaMatricula.ToString("dd/MM/yyyy")</td></tr>
+        <tr><th>Estado</th><td>@estados.GetValueOrDefault(matricula.Estado, "Desconocido")</td></tr>
+        <tr><th>Nota</th><td>@(matricula.Nota?.ToString("0.##") ?? "Sin nota")</td></tr>
+    </table>
+}
+
+@code {
+    private readonly Dictionary<short, string> estados = new()
+    {
+        { 1, "Activa" }, { 2, "Retirada" }, { 3, "Anulada" }, { 4, "Aprobada" }, { 5, "Reprobada" }
+    };
+    private List<GrupoListCLS> grupos = new();
+    private List<CursoListCLS> cursos = new();
+    private List<EstudianteListCLS> estudiantes = new();
+
+    private string TextoGrupo(GrupoListCLS g)
+    {
+        string[] dias = { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
+        var curso = cursos.FirstOrDefault(c => c.IdCurso == g.IdCurso)?.Nombre ?? "Curso no encontrado";
+        var dia = g.Dia >= 1 && g.Dia <= 7 ? dias[g.Dia - 1] : "?";
+        return $"{curso} - {dia} {g.HoraInicio:HH:mm}-{g.HoraFin:HH:mm} (grupo {g.IdGrupo})";
+    }
+
+    private string TextoEstudiante(EstudianteListCLS e) => $"{e.Nombre} {e.Apellido1} {e.Apellido2}".Trim();
+
+    private string NombreGrupo(int id) =>
+        grupos.FirstOrDefault(g => g.IdGrupo == id) is { } g ? TextoGrupo(g) : "No encontrado";
+
+    private string NombreEstudiante(int id) =>
+        estudiantes.FirstOrDefault(e => e.IdEstudiante == id) is { } e ? TextoEstudiante(e) : "No encontrado";
+
+    private async Task CargarCatalogos()
+    {
+        cursos = await cursoService.listaCursos();
+        grupos = await grupoService.listaGrupos();
+        estudiantes = await estudianteService.listaEstudiantes();
+    }
+
+    private void regresar() => navigationManager.NavigateTo("/matricula");
+
+    [Parameter]
+    public int IdMatricula { get; set; }
+    private MatriculaListCLS? matricula;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarCatalogos();
+        var original = (await matriculaService.listaMatriculas()).FirstOrDefault(x => x.IdMatricula == IdMatricula);
+        if (original is null) return;
+        matricula = original;
+    }
+}

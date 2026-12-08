@@ -1,0 +1,94 @@
+﻿@page "/estudiante/nuevo"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Carrera
+@using ProyectoProgramado2Grupo4.Class.Estudiante
+@inject EstudianteServices estudianteService
+@inject CarreraServices carreraService
+@inject NavigationManager navigationManager
+
+<h3>Agregar Estudiante</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+
+<EditForm Model="estudiante" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Carrera</label>
+        <InputSelect class="form-select" @bind-Value="estudiante.IdCarrera">
+            <option value="0">-- Seleccione una carrera --</option>
+            @foreach (var carrera in carreras)
+            {
+                <option value="@carrera.IdCarrera">@carrera.Nombre</option>
+            }
+        </InputSelect>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <InputText class="form-control" @bind-Value="estudiante.Nombre" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Primer apellido</label>
+        <InputText class="form-control" @bind-Value="estudiante.Apellido1" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Segundo apellido</label>
+        <InputText class="form-control" @bind-Value="estudiante.Apellido2" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Correo</label>
+        <InputText class="form-control" @bind-Value="estudiante.Correo" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Fecha de nacimiento</label>
+        <InputDate class="form-control" @bind-Value="estudiante.FechaNacimiento" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Fecha de ingreso</label>
+        <InputDate class="form-control" @bind-Value="estudiante.FechaIngreso" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Estado</label>
+        <InputSelect class="form-select" @bind-Value="estudiante.Estado">
+            @foreach (var estado in estados)
+            {
+                <option value="@estado.Key">@estado.Value</option>
+            }
+        </InputSelect>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</EditForm>
+
+@code {
+    private readonly Dictionary<short, string> estados = new()
+    {
+        { 1, "Activo" }, { 2, "Inactivo" }, { 3, "Graduado" }, { 4, "Suspendido" }, { 5, "Retirado" }
+    };
+
+    private List<CarreraListCLS> carreras = new();
+    private EstudianteListCLS estudiante = new()
+    {
+        Estado = 1,
+        FechaNacimiento = new DateOnly(2000, 1, 1),
+        FechaIngreso = DateOnly.FromDateTime(DateTime.Today)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        carreras = (await carreraService.listaCarreras()).Where(c => c.Estado).ToList();
+    }
+
+    private async Task Guardar()
+    {
+        await estudianteService.Agregar(estudiante!);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+            .DisplayAlert("Éxito", "Estudiante agregado correctamente", "OK");
+        regresar();
+    }
+
+    private void regresar() => navigationManager.NavigateTo("/estudiante");
+}

@@ -1,0 +1,73 @@
+﻿@page "/curso/editar/{IdCurso:int}"
+@using ProyectoProgramado2Grupo4.Services
+@inject CursoServices cursoServices;
+@using ProyectoProgramado2Grupo4.Class.Curso;
+@inject NavigationManager navigationManager
+
+<h3>Formulario de Editar detalles del Curso</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar"> Regresar</button>
+</div>
+
+@if (curso is null)
+{
+    <p>No se encontró el registro.</p>
+}
+
+else
+{
+    <h3>Editar curso</h3>
+
+    <EditForm Model="curso" OnValidSubmit="Guardar">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Codigo</label>
+            <InputText class="form-control" @bind-Value="curso.Codigo" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <InputText class="form-control" @bind-Value="curso.Nombre" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Creditos</label>
+            <InputNumber class="form-control" @bind-Value="curso.Creditos" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Estado</label>
+            <InputCheckbox class="check theme-success" @bind-Value="curso.Estado" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </EditForm>
+}
+
+@code {
+
+    [Parameter]
+    public int IdCurso { get; set; }
+    public List<CursoListCLS> listaCursos { get; set; }
+    public CursoListCLS curso { get; set; }
+    //para poliformismo de la clase curso
+    protected override async Task OnInitializedAsync()
+    {
+        listaCursos = await cursoServices.listaCursos();
+        curso = listaCursos.FirstOrDefault(c => c.IdCurso == IdCurso);
+    }
+
+    private async Task Guardar()
+    {
+        await cursoServices.Editar(curso);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+       .DisplayAlert("Éxito", "Curso actualizado correctamente", "OK");
+        navigationManager.NavigateTo("/curso");
+    }
+
+    private async Task regresar()
+    {
+        //para redireccionar curso
+        navigationManager.NavigateTo("/curso");
+    }
+}

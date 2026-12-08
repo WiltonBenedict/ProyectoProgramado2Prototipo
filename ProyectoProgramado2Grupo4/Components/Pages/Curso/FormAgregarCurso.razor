@@ -1,0 +1,57 @@
+﻿@page "/curso/nuevo"
+@using ProyectoProgramado2Grupo4.Services
+@inject CursoServices cursoService;
+@using ProyectoProgramado2Grupo4.Class.Curso;
+@inject NavigationManager navigationManager
+<h3>Formulario de Curso</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar"> Regresar</button>
+</div>
+
+<EditForm Model="curso" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Codigo</label>
+        <InputText class="form-control" @bind-Value="curso.Codigo" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <InputText class="form-control" @bind-Value="curso.Nombre" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Creditos</label>
+        <InputNumber class="form-control" @bind-Value="curso.Creditos" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Estado</label>
+        <InputCheckbox class="check theme-success" @bind-Value="curso.Estado" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</EditForm>
+
+
+@code {
+
+    private CursoListCLS curso = new CursoListCLS();
+    private async Task regresar()
+    {
+        //para redireccionar producto
+        navigationManager.NavigateTo("/curso");
+    }
+
+    private async Task Guardar()
+    {
+        await cursoService.Agregar(curso);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+       .DisplayAlert("Éxito", "Curso agregado correctamente", "OK");
+        navigationManager.NavigateTo("/curso");
+    }
+
+}

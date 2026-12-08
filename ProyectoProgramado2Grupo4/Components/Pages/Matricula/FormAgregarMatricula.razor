@@ -1,0 +1,106 @@
+﻿@page "/matricula/nuevo"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Curso
+@using ProyectoProgramado2Grupo4.Class.Grupo
+@using ProyectoProgramado2Grupo4.Class.Estudiante
+@using ProyectoProgramado2Grupo4.Class.Matricula
+@inject MatriculaServices matriculaService
+@inject GrupoServices grupoService
+@inject CursoServices cursoService
+@inject EstudianteServices estudianteService
+@inject NavigationManager navigationManager
+
+<h3>Agregar Matrícula</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+<EditForm Model="matricula" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="mb-3">
+        <label class="form-label">Estudiante</label>
+        <InputSelect class="form-select" @bind-Value="matricula.IdEstudiante">
+            <option value="0">-- Seleccione --</option>
+            @foreach (var x in estudiantes.Where(x => x.Estado == 1))
+            {
+                <option value="@x.IdEstudiante">@TextoEstudiante(x)</option>
+            }
+        </InputSelect>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Grupo</label>
+        <InputSelect class="form-select" @bind-Value="matricula.IdGrupo">
+            <option value="0">-- Seleccione --</option>
+            @foreach (var x in grupos.Where(x => x.Estado))
+            {
+                <option value="@x.IdGrupo">@TextoGrupo(x)</option>
+            }
+        </InputSelect>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Fecha de matrícula</label>
+        <InputDate class="form-control" @bind-Value="matricula.FechaMatricula" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Estado</label>
+        <InputSelect class="form-select" @bind-Value="matricula.Estado">
+            @foreach (var estado in estados)
+            {
+                <option value="@estado.Key">@estado.Value</option>
+            }
+        </InputSelect>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Nota (opcional)</label>
+        <InputNumber class="form-control" step="0.01" @bind-Value="matricula.Nota" />
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</EditForm>
+
+@code {
+    private readonly Dictionary<short, string> estados = new()
+    {
+        { 1, "Activa" }, { 2, "Retirada" }, { 3, "Anulada" }, { 4, "Aprobada" }, { 5, "Reprobada" }
+    };
+    private List<GrupoListCLS> grupos = new();
+    private List<CursoListCLS> cursos = new();
+    private List<EstudianteListCLS> estudiantes = new();
+
+    private string TextoGrupo(GrupoListCLS g)
+    {
+        string[] dias = { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
+        var curso = cursos.FirstOrDefault(c => c.IdCurso == g.IdCurso)?.Nombre ?? "Curso no encontrado";
+        var dia = g.Dia >= 1 && g.Dia <= 7 ? dias[g.Dia - 1] : "?";
+        return $"{curso} - {dia} {g.HoraInicio:HH:mm}-{g.HoraFin:HH:mm} (grupo {g.IdGrupo})";
+    }
+
+    private string TextoEstudiante(EstudianteListCLS e) => $"{e.Nombre} {e.Apellido1} {e.Apellido2}".Trim();
+
+    private string NombreGrupo(int id) =>
+        grupos.FirstOrDefault(g => g.IdGrupo == id) is { } g ? TextoGrupo(g) : "No encontrado";
+
+    private string NombreEstudiante(int id) =>
+        estudiantes.FirstOrDefault(e => e.IdEstudiante == id) is { } e ? TextoEstudiante(e) : "No encontrado";
+
+    private async Task CargarCatalogos()
+    {
+        cursos = await cursoService.listaCursos();
+        grupos = await grupoService.listaGrupos();
+        estudiantes = await estudianteService.listaEstudiantes();
+    }
+
+    private void regresar() => navigationManager.NavigateTo("/matricula");
+
+    private MatriculaListCLS matricula = new() { Estado = 1, FechaMatricula = DateTime.Today };
+
+    protected override async Task OnInitializedAsync() => await CargarCatalogos();
+
+    private async Task Guardar()
+    {
+        await matriculaService.Agregar(matricula!);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+            .DisplayAlert("Éxito", "Matrícula agregada correctamente", "OK");
+        regresar();
+    }
+}

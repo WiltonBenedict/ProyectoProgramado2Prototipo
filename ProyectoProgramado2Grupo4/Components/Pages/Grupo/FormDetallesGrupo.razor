@@ -1,0 +1,63 @@
+﻿@page "/grupo/detalles/{IdGrupo:int}"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Curso
+@using ProyectoProgramado2Grupo4.Class.Grupo
+@using ProyectoProgramado2Grupo4.Class.PeriodoAcademico
+@inject PeriodoServices periodoService
+@inject GrupoServices grupoService
+@inject CursoServices cursoService
+@inject NavigationManager navigationManager
+
+<h3>Detalles del Grupo</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+
+@if (grupo is null)
+{
+    <p>No se encontró el grupo.</p>
+}
+else
+{
+    <table class="table">
+        <tr><th>Id</th><td>@grupo.IdGrupo</td></tr>
+        <tr><th>Curso</th><td>@nombreCurso</td></tr>
+        <tr><th>Periodo</th><td>@nombrePeriodo</td></tr>
+        <tr><th>Día</th><td>@dias.GetValueOrDefault(grupo.Dia, "Desconocido")</td></tr>
+        <tr><th>Hora de inicio</th><td>@grupo.HoraInicio.ToString("HH:mm")</td></tr>
+        <tr><th>Hora de fin</th><td>@grupo.HoraFin.ToString("HH:mm")</td></tr>
+        <tr><th>Capacidad</th><td>@grupo.Capacidad</td></tr>
+        <tr><th>Estado</th><td>@(grupo.Estado ? "activo" : "cancelado")</td></tr>
+    </table>
+}
+
+@code {
+    [Parameter]
+    public int IdGrupo { get; set; }
+
+    private readonly Dictionary<short, string> dias = new()
+    {
+        { 1, "Lunes" }, { 2, "Martes" }, { 3, "Miércoles" }, { 4, "Jueves" },
+        { 5, "Viernes" }, { 6, "Sábado" }, { 7, "Domingo" }
+    };
+
+    private GrupoListCLS? grupo;
+    private string nombreCurso = "No encontrado";
+
+    private string nombrePeriodo = "No encontrado";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var original = (await grupoService.listaGrupos()).FirstOrDefault(x => x.IdGrupo == IdGrupo);
+        if (original is null) return;
+
+        grupo = original;
+        nombrePeriodo = (await periodoService.listaPeriodos())
+            .FirstOrDefault(p => p.IdPeriodo == original.IdPeriodo)?.Nombre ?? nombrePeriodo;
+        var cursos = await cursoService.listaCursos();
+        nombreCurso = cursos.FirstOrDefault(c => c.IdCurso == original.IdCurso)?.Nombre ?? nombreCurso;
+    }
+
+    private void regresar() => navigationManager.NavigateTo("/grupo");
+}

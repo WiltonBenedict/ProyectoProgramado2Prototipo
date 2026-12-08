@@ -1,0 +1,161 @@
+﻿@page "/carreraCurso"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.Carrera
+@using ProyectoProgramado2Grupo4.Class.Curso
+@using ProyectoProgramado2Grupo4.Class.CarreraCurso
+@inject CarreraCursoServices carreraCursoService
+@inject CarreraServices carreraService
+@inject CursoServices cursoService
+@inject NavigationManager navigationManager
+
+<h3>Lista de Cursos por Carrera</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="nuevo">Asignar curso</button>
+</div>
+
+<div class="row g-2 my-3">
+    <div class="col-md-6">
+        <input type="text" class="form-control" placeholder="Carrera, curso o cuatrimestre"
+               @bind="texto" @bind:event="oninput" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary" @onclick="buscar">Buscar</button>
+        <button class="btn btn-secondary" @onclick="limpiar">Limpiar</button>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" @bind="filtroEstado">
+            <option value="todos">Todos los estados</option>
+            <option value="activo">Activo</option>
+            <option value="cancelado">Cancelado</option>
+        </select>
+    </div>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>IdCarreraCurso</th>
+            <th>Carrera</th>
+            <th>Curso</th>
+            <th>Cuatrimestre</th>
+            <th>Estado</th>
+            <th>Op</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var fila in ListaFiltrada)
+        {
+            <tr>
+                <td>@fila.IdCarreraCurso</td>
+                <td>@NombreCarrera(fila.IdCarrera)</td>
+                <td>@NombreCurso(fila.IdCurso)</td>
+                <td>@fila.Cuatrimestre</td>
+                <td>@(fila.Estado ? "activo" : "cancelado")</td>
+                <td>
+                    <button @onclick="(() => detalles(fila.IdCarreraCurso))" class="btn btn-outline-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                            <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0" />
+                            <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7" />
+                        </svg>
+                    </button>
+                    <button @onclick="(() => editar(fila.IdCarreraCurso))" class="btn btn-outline-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
+                            <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325" />
+                        </svg>
+                    </button>
+                    <button @onclick="(() => borrar(fila))" class="btn btn-outline-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-ban" viewBox="0 0 16 16">
+                            <path d="M15 8a6.97 6.97 0 0 0-1.71-4.584l-9.874 9.875A7 7 0 0 0 15 8M2.71 12.584l9.874-9.875a7 7 0 0 0-9.874 9.874ZM16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0" />
+                        </svg>
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="inicio">Volver al inicio</button>
+</div>
+
+@code {
+    private List<CarreraCursoListCLS> lista = new();
+    private List<CarreraListCLS> carreras = new();
+    private List<CursoListCLS> cursos = new();
+    public CarreraCursoListCLS carreraCursoSelected { get; set; }
+
+
+    //Componentes de busqueda y filtrado
+    private string texto = string.Empty;      // lo que se está escribiendo
+    private string busqueda = string.Empty;   // lo que se aplicó con "Buscar"
+    private string filtroEstado = "todos";
+
+    private IEnumerable<CarreraCursoListCLS> ListaFiltrada =>
+        lista.Where(x => CoincideBusqueda(x) && CoincideEstado(x));
+
+    private bool CoincideBusqueda(CarreraCursoListCLS x)
+    {
+        if (busqueda == string.Empty) return true;
+
+        // Un número se interpreta como cuatrimestre
+        if (int.TryParse(busqueda, out var numero)) return x.Cuatrimestre == numero;
+
+        return NombreCarrera(x.IdCarrera).Contains(busqueda, StringComparison.OrdinalIgnoreCase)
+            || NombreCurso(x.IdCurso).Contains(busqueda, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool CoincideEstado(CarreraCursoListCLS x) =>
+        filtroEstado == "todos" || x.Estado == (filtroEstado == "activo");
+
+    private void buscar() => busqueda = texto.Trim();
+
+    private void limpiar()
+    {
+        texto = busqueda = string.Empty;
+        filtroEstado = "todos";
+    }
+    //Fin de componentes de busqueda y filtrado
+
+    //Carga de listas
+    protected override async Task OnInitializedAsync()
+    {
+        carreras = await carreraService.listaCarreras();
+        cursos = await cursoService.listaCursos();
+        lista = await carreraCursoService.listaCarreraCurso();
+    }
+
+    private string NombreCarrera(int id) =>
+        carreras.FirstOrDefault(c => c.IdCarrera == id)?.Nombre ?? "No encontrada";
+
+    private string NombreCurso(int id) =>
+        cursos.FirstOrDefault(c => c.IdCurso == id)?.Nombre ?? "No encontrado";
+
+    private async Task nuevo()
+    {
+        navigationManager.NavigateTo("/carreracurso/nuevo");
+    }
+
+    private async Task detalles(int IdCarreraCurso)
+    {
+        //para redireccionar producto
+        navigationManager.NavigateTo($"/carreracurso/detalles/{IdCarreraCurso}");
+    }
+
+    private async Task editar(int IdCarreraCurso)
+    {
+        //para redireccionar producto
+        navigationManager.NavigateTo($"/carreraCurso/editar/{IdCarreraCurso}");
+    }
+
+    private async Task borrar(CarreraCursoListCLS fila)
+    {
+        //para redireccionar producto
+        await carreraCursoService.Borrar(fila);
+        await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
+       .DisplayAlert("Éxito", "Carrera eliminada correctamente", "OK");
+        navigationManager.NavigateTo("/carreraCurso");
+    }
+
+    private void inicio() => navigationManager.NavigateTo("/");
+}

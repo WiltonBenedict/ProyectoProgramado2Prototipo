@@ -1,0 +1,74 @@
+﻿@page "/carreraCurso/detalles/{IdCarreraCurso:int}"
+@using ProyectoProgramado2Grupo4.Services
+@using ProyectoProgramado2Grupo4.Class.CarreraCurso
+@inject CarreraCursoServices carreraCursoServices
+@inject CarreraServices carreraServices
+@inject CursoServices cursoServices
+@inject NavigationManager navigationManager
+
+<h3>Formulario de Ver detalles de Carrera - Curso</h3>
+
+<div class="text-center">
+    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+</div>
+
+
+@if (carreraCurso is null)
+{
+    <p>No se encontró el registro.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>IdCarreraCurso</th>
+                <th>Carrera</th>
+                <th>Curso</th>
+                <th>Cuatrimestre</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@carreraCurso.IdCarreraCurso</td>
+                <td>@nombreCarrera</td>
+                <td>@nombreCurso</td>
+                <td>@carreraCurso.Cuatrimestre</td>
+                <td>@carreraCurso.Estado</td>
+            </tr>
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter]
+    public int IdCarreraCurso { get; set; }
+
+    private CarreraCursoListCLS? carreraCurso;
+    private string nombreCarrera = string.Empty;
+    private string nombreCurso = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var lista = await carreraCursoServices.listaCarreraCurso();
+        carreraCurso = lista.FirstOrDefault(x => x.IdCarreraCurso == IdCarreraCurso);
+
+        if (carreraCurso is null)
+        {
+            return;
+        }
+
+        // Sin filtrar por Estado: un registro puede apuntar a algo ya inactivo
+        var carreras = await carreraServices.listaCarreras();
+        var cursos = await cursoServices.listaCursos();
+
+        nombreCarrera = carreras.FirstOrDefault(c => c.IdCarrera == carreraCurso.IdCarrera)?.Nombre ?? "No encontrada";
+        nombreCurso = cursos.FirstOrDefault(c => c.IdCurso == carreraCurso.IdCurso)?.Nombre ?? "No encontrado";
+    }
+
+    private void regresar()
+    {
+        navigationManager.NavigateTo("/carreracurso");
+    }
+}
