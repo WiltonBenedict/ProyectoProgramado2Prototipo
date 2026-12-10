@@ -9,13 +9,16 @@ namespace ProyectoProgramado2Grupo4.Class.Curso
     {
         public int IdCurso { get; set; }
 
-        [Required, StringLength(100)]
+        [Display(Name = "Código")]
+        [Required(ErrorMessage = "El campo {0} es obligatorio."), StringLength(100, ErrorMessage = "El campo {0} no puede superar los {1} caracteres.")]
         public string Codigo { get; set; } = string.Empty;
 
-        [Required, StringLength(100)]
+        [Display(Name = "Nombre")]
+        [Required(ErrorMessage = "El campo {0} es obligatorio."), StringLength(100, ErrorMessage = "El campo {0} no puede superar los {1} caracteres.")]
         public string Nombre { get; set; } = string.Empty;
 
-        [Range(1, 12)]
+        [Display(Name = "Créditos")]
+        [Range(1, 12, ErrorMessage = "El campo {0} debe estar entre {1} y {2}.")]
         public int Creditos { get; set; }
 
         public bool Estado { get; set; } = true;

@@ -12,10 +12,13 @@ namespace ProyectoProgramado2Grupo4.Class.Grupo
         public int IdPeriodo { get; set; }
 
         public short Dia { get; set; }
+        [Display(Name = "Hora de inicio")]
         public TimeOnly HoraInicio { get; set; }
+        [Display(Name = "Hora de fin")]
         public TimeOnly HoraFin { get; set; }
 
-        [Range(1, 200)]
+        [Display(Name = "Capacidad")]
+        [Range(1, 200, ErrorMessage = "El campo {0} debe estar entre {1} y {2}.")]
         public int Capacidad { get; set; }
 
         public bool Estado { get; set; } = true;

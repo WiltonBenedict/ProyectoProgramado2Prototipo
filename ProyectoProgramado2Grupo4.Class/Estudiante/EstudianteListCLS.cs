@@ -10,18 +10,24 @@ namespace ProyectoProgramado2Grupo4.Class.Estudiante
         public int IdEstudiante { get; set; }
         public int IdCarrera { get; set; }
 
-        [Required, StringLength(50)]
+        [Display(Name = "Nombre")]
+        [Required(ErrorMessage = "El campo {0} es obligatorio."), StringLength(50, ErrorMessage = "El campo {0} no puede superar los {1} caracteres.")]
         public string Nombre { get; set; } = string.Empty;
 
-        [Required, StringLength(50)]
+        [Display(Name = "Primer apellido")]
+        [Required(ErrorMessage = "El campo {0} es obligatorio."), StringLength(50, ErrorMessage = "El campo {0} no puede superar los {1} caracteres.")]
         public string Apellido1 { get; set; } = string.Empty;
 
-        [StringLength(50)]
+        [Display(Name = "Segundo apellido")]
+        [StringLength(50, ErrorMessage = "El campo {0} no puede superar los {1} caracteres.")]
         public string? Apellido2 { get; set; }
 
-        [Required, EmailAddress, StringLength(100)]
+        [Display(Name = "Correo electrónico")]
+        [Required(ErrorMessage = "El campo {0} es obligatorio."), EmailAddress(ErrorMessage = "Ingrese un correo electrónico válido."), StringLength(100, ErrorMessage = "El campo {0} no puede superar los {1} caracteres.")]
         public string Correo { get; set; } = string.Empty;
+        [Display(Name = "Fecha de nacimiento")]
         public DateOnly FechaNacimiento { get; set; }
+        [Display(Name = "Fecha de ingreso")]
         public DateOnly FechaIngreso { get; set; }
         public short Estado { get; set; }
 

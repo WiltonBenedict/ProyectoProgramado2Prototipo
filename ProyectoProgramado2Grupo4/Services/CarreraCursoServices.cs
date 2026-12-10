@@ -35,7 +35,6 @@ namespace ProyectoProgramado2Grupo4.Services
         public Task Borrar(CarreraCursoListCLS carreraCurso)
         {
 
-            //lista.Remove(producto);
             var carreraCursoActual = lista.FirstOrDefault(x => x.IdCarreraCurso == carreraCurso.IdCarreraCurso);
             if (carreraCursoActual != null)
             {

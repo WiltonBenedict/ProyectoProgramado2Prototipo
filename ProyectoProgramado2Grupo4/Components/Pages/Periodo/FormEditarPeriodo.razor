@@ -7,7 +7,7 @@
 <h3>Editar Periodo</h3>
 
 <div class="text-center">
-    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+    <button class="btn btn-success" @onclick="regresar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></svg> Regresar</button>
 </div>
 @if (periodo is null)
 {
@@ -15,9 +15,7 @@
 }
 else
 {
-    <EditForm Model="periodo" OnValidSubmit="Guardar">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+    <Formulario Model="periodo" OnValidSubmit="Guardar">
         @if (error != "")
         {
             <div class="alert alert-danger">@error</div>
@@ -28,18 +26,17 @@ else
         </div>
         <div class="mb-3">
             <label class="form-label">Fecha de inicio</label>
-            <InputDate class="form-control" @bind-Value="periodo.FechaInicio" />
+            <InputDate ParsingErrorMessage="El campo {0} debe ser una fecha válida." class="form-control" @bind-Value="periodo.FechaInicio" />
         </div>
         <div class="mb-3">
             <label class="form-label">Fecha de fin</label>
-            <InputDate class="form-control" @bind-Value="periodo.FechaFin" />
+            <InputDate ParsingErrorMessage="El campo {0} debe ser una fecha válida." class="form-control" @bind-Value="periodo.FechaFin" />
         </div>
         <div class="mb-3">
             <label class="form-label">Activo</label>
             <InputCheckbox class="form-check-input" @bind-Value="periodo.Estado" />
         </div>
-        <button type="submit" class="btn btn-primary">Guardar</button>
-    </EditForm>
+</Formulario>
 }
 
 @code {

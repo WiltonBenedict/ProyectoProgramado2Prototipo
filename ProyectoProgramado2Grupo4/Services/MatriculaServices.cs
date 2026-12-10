@@ -53,7 +53,6 @@ namespace ProyectoProgramado2Grupo4.Services
         public Task Borrar(MatriculaListCLS matricula)
         {
 
-            //lista.Remove(producto);
             var matriculaActual = lista.FirstOrDefault(x => x.IdMatricula == matricula.IdMatricula);
             if (matriculaActual != null)
             {

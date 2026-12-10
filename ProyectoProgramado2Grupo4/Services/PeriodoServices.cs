@@ -50,7 +50,6 @@ namespace ProyectoProgramado2Grupo4.Services
         public Task Borrar(PeriodoAcademicoListCLS periodo)
         {
 
-            //lista.Remove(producto);
             var periodoActual = lista.FirstOrDefault(x => x.IdPeriodo == periodo.IdPeriodo);
             if (periodoActual != null)
             {

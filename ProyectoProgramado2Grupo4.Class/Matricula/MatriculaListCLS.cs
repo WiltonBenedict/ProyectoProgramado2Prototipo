@@ -11,10 +11,12 @@ namespace ProyectoProgramado2Grupo4.Class.Matricula
         public int IdGrupo { get; set; }
         public int IdEstudiante { get; set; }
 
+        [Display(Name = "Fecha de matrícula")]
         public DateTime FechaMatricula { get; set; } = DateTime.UtcNow;
         public short Estado { get; set; }
 
-        [Range(0, 100)]
+        [Display(Name = "Nota")]
+        [Range(0, 100, ErrorMessage = "El campo {0} debe estar entre {1} y {2}.")]
         public decimal? Nota { get; set; }
 
         /*
