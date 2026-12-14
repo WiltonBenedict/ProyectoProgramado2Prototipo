@@ -59,7 +59,6 @@ namespace ProyectoProgramado2Grupo4.Services
         public Task Borrar(GrupoListCLS grupo)
         {
 
-            //lista.Remove(producto);
             var grupoActual = lista.FirstOrDefault(x => x.IdGrupo == grupo.IdGrupo);
             if (grupoActual != null)
             {

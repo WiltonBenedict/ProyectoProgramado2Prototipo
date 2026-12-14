@@ -62,7 +62,6 @@ namespace ProyectoProgramado2Grupo4.Services
         public Task Borrar(EstudianteListCLS estudiante)
         {
 
-            //lista.Remove(producto);
             var estudianteActual = lista.FirstOrDefault(x => x.IdEstudiante == estudiante.IdEstudiante);
             if (estudianteActual != null)
             {

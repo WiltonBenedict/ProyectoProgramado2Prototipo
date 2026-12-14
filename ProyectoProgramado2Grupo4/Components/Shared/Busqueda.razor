@@ -1,0 +1,41 @@
+﻿@* Componente reutilizable de búsqueda.
+   Uso:
+   <Busqueda Placeholder="Nombre o código" @bind-Texto="texto" OnBuscar="buscar" OnLimpiar="limpiar">
+       (filtros adicionales opcionales, por ejemplo un <select>)
+   </Busqueda> *@
+<div class="row g-2 my-3">
+    <div class="col-md-6">
+        <input type="text" class="form-control" placeholder="@Placeholder"
+               value="@Texto" @oninput="CambioTexto" @onkeydown="Tecla" />
+    </div>
+    <div class="col-auto">
+        <button type="button" class="btn btn-primary" @onclick="OnBuscar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg> Buscar
+        </button>
+        <button type="button" class="btn btn-secondary" @onclick="OnLimpiar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eraser" viewBox="0 0 16 16"><path d="M8.086 2.207a2 2 0 0 1 2.828 0l3.879 3.879a2 2 0 0 1 0 2.828l-5.5 5.5A2 2 0 0 1 7.879 15H5.12a2 2 0 0 1-1.414-.586l-2.5-2.5a2 2 0 0 1 0-2.828zm2.121.707a1 1 0 0 0-1.414 0L4.16 7.547l5.293 5.293 4.633-4.633a1 1 0 0 0 0-1.414zM8.746 13.547 3.453 8.254 1.914 9.793a1 1 0 0 0 0 1.414l2.5 2.5a1 1 0 0 0 .707.293H7.88a1 1 0 0 0 .707-.293z"/></svg> Limpiar
+        </button>
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="col-md-3">
+            @ChildContent
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Placeholder { get; set; } = "Buscar...";
+    [Parameter] public string Texto { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> TextoChanged { get; set; }
+    [Parameter] public EventCallback OnBuscar { get; set; }
+    [Parameter] public EventCallback OnLimpiar { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private Task CambioTexto(ChangeEventArgs e) => TextoChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+
+    private async Task Tecla(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await OnBuscar.InvokeAsync();
+    }
+}

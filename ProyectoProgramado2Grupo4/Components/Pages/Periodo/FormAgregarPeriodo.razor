@@ -7,33 +7,26 @@
 <h3>Agregar Periodo</h3>
 
 <div class="text-center">
-    <button class="btn btn-success" @onclick="regresar">Regresar</button>
+    <button class="btn btn-success" @onclick="regresar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></svg> Regresar</button>
 </div>
-<EditForm Model="periodo" OnValidSubmit="Guardar">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
-    @if (error != "")
-    {
-        <div class="alert alert-danger">@error</div>
-    }
+<Formulario Model="periodo" OnValidSubmit="Guardar">
     <div class="mb-3">
         <label class="form-label">Nombre</label>
         <InputText class="form-control" @bind-Value="periodo.Nombre" />
     </div>
     <div class="mb-3">
         <label class="form-label">Fecha de inicio</label>
-        <InputDate class="form-control" @bind-Value="periodo.FechaInicio" />
+        <InputDate ParsingErrorMessage="El campo {0} debe ser una fecha válida." class="form-control" @bind-Value="periodo.FechaInicio" />
     </div>
     <div class="mb-3">
         <label class="form-label">Fecha de fin</label>
-        <InputDate class="form-control" @bind-Value="periodo.FechaFin" />
+        <InputDate ParsingErrorMessage="El campo {0} debe ser una fecha válida." class="form-control" @bind-Value="periodo.FechaFin" />
     </div>
     <div class="mb-3">
         <label class="form-label">Activo</label>
         <InputCheckbox class="form-check-input" @bind-Value="periodo.Estado" />
     </div>
-    <button type="submit" class="btn btn-primary">Guardar</button>
-</EditForm>
+</Formulario>
 
 @code {
     private PeriodoAcademicoListCLS periodo = new()
@@ -41,12 +34,9 @@
         FechaInicio = DateOnly.FromDateTime(DateTime.Today),
         FechaFin = DateOnly.FromDateTime(DateTime.Today.AddMonths(3))
     };
-    private string error = "";
 
     private async Task Guardar()
     {
-        error = periodo!.FechaFin <= periodo.FechaInicio ? "La fecha de fin debe ser posterior a la de inicio" : "";
-        if (error != "") return;
 
         await periodoService.Agregar(periodo);
         await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!
