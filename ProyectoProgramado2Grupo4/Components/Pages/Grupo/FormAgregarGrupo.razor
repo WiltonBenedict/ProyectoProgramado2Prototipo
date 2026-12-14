@@ -15,10 +15,6 @@
 </div>
 
 <Formulario Model="grupo" OnValidSubmit="Guardar">
-    @if (error != "")
-    {
-        <div class="alert alert-danger">@error</div>
-    }
 
     <div class="mb-3">
         <label class="form-label">Curso</label>
@@ -74,7 +70,6 @@
         { 5, "Viernes" }, { 6, "Sábado" }, { 7, "Domingo" }
     };
 
-    private string error = "";
     private List<CursoListCLS> cursos = new();
     private GrupoListCLS grupo = new() { Dia = 1, HoraInicio = new(8, 0), HoraFin = new(10, 0), Capacidad = 30 };
 
@@ -88,8 +83,6 @@
 
     private async Task Guardar()
     {
-        error = grupo!.HoraFin <= grupo.HoraInicio ? "La hora de fin debe ser posterior a la de inicio" : "";
-        if (error != "") return;
 
         await grupoService.Agregar(grupo);
         await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!

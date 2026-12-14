@@ -16,10 +16,6 @@
 else
 {
     <Formulario Model="periodo" OnValidSubmit="Guardar">
-        @if (error != "")
-        {
-            <div class="alert alert-danger">@error</div>
-        }
         <div class="mb-3">
             <label class="form-label">Nombre</label>
             <InputText class="form-control" @bind-Value="periodo.Nombre" />
@@ -51,12 +47,9 @@ else
         periodo = new() { IdPeriodo = original.IdPeriodo, Nombre = original.Nombre, FechaInicio = original.FechaInicio, FechaFin = original.FechaFin, Estado = original.Estado };
     }
 
-    private string error = "";
 
     private async Task Guardar()
     {
-        error = periodo!.FechaFin <= periodo.FechaInicio ? "La fecha de fin debe ser posterior a la de inicio" : "";
-        if (error != "") return;
 
         await periodoService.Actualizar(periodo);
         await Microsoft.Maui.Controls.Application.Current!.Windows[0].Page!

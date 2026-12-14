@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
+using ProyectoProgramado2Grupo4.Class.Validaciones;
 
 namespace ProyectoProgramado2Grupo4.Class.PeriodoAcademico
 {
@@ -16,6 +17,7 @@ namespace ProyectoProgramado2Grupo4.Class.PeriodoAcademico
         [Display(Name = "Fecha de inicio")]
         public DateOnly FechaInicio { get; set; }
         [Display(Name = "Fecha de fin")]
+        [PosteriorA(nameof(FechaInicio), ErrorMessage = "La fecha de fin debe ser posterior a la fecha de inicio.")]
         public DateOnly FechaFin { get; set; }
         public bool Estado { get; set; } = true;
     }
